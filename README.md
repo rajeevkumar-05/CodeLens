@@ -2,6 +2,8 @@
 
 Code review that checks its own findings.
 
+**Live site: [codelens-pied.vercel.app](https://codelens-pied.vercel.app)**
+
 Paste a GitHub pull request link. CodeLens traces untrusted data through the change, maps every file that depends on it, and shows only the findings that survive a second look. It works with no sign-up, no database and no API key.
 
 ## What it does
@@ -69,7 +71,7 @@ npm install
 npm run dev
 ```
 
-No environment variables are needed. To deploy, import the repository on Vercel and keep the defaults.
+No environment variables are needed. To deploy your own copy, import the repository on Vercel and keep the defaults; `vercel.json` sets the framework.
 
 ## GitHub Action
 
