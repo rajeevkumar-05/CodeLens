@@ -1,0 +1,599 @@
+{
+  "cases": 69,
+  "clean": 30,
+  "rules": 61,
+  "covered": 52,
+  "total": {
+    "tp": 58,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1,
+    "recall": 1
+  },
+  "suites": [
+    {
+      "suite": "pipeline",
+      "cases": 9,
+      "clean": 3,
+      "tp": 17,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    {
+      "suite": "quality",
+      "cases": 26,
+      "clean": 10,
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    },
+    {
+      "suite": "security",
+      "cases": 34,
+      "clean": 17,
+      "tp": 23,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1,
+      "recall": 1
+    }
+  ],
+  "detail": [
+    {
+      "name": "pwn request",
+      "suite": "pipeline",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: pull_request_target that only labels",
+      "suite": "pipeline",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "script injection and loose tags",
+      "suite": "pipeline",
+      "expected": 4,
+      "hits": 4,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: title through env, pinned actions",
+      "suite": "pipeline",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "broad rights",
+      "suite": "pipeline",
+      "expected": 5,
+      "hits": 5,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "broken yaml",
+      "suite": "pipeline",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "dockerfile problems",
+      "suite": "pipeline",
+      "expected": 5,
+      "hits": 5,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: multi-stage, non-root",
+      "suite": "pipeline",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "gitlab",
+      "suite": "pipeline",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "async foreach",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: promise.all",
+      "suite": "quality",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "floating promise",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: handled promise",
+      "suite": "quality",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "swallowed error",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: explained catch",
+      "suite": "quality",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "assignment in condition",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: match loop idiom",
+      "suite": "quality",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "self compare and dead code",
+      "suite": "quality",
+      "expected": 2,
+      "hits": 2,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: nan test",
+      "suite": "quality",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "async effect",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "query in loop",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: paging and one query",
+      "suite": "quality",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "blocking handler",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: sync read at startup",
+      "suite": "quality",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "regex backtracking",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: ordinary regexes",
+      "suite": "quality",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "spread in reduce",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: mutating reduce",
+      "suite": "quality",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "focused test",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "debugger",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "deep nesting",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "complex function",
+      "suite": "quality",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "python bugs",
+      "suite": "quality",
+      "expected": 3,
+      "hits": 3,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: python defaults",
+      "suite": "quality",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "suppressed on purpose",
+      "suite": "quality",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "sql via template",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "sql through a helper",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: parameterised sql",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: tagged template sql",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: numeric cast before sql",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "command injection",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: execFile with arguments",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: regexp exec is not a shell",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "path traversal",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: path confined to a folder",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "ssrf in a next route",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: fixed origin and allowlist",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "reflected xss",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: escaped html",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "open redirect",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: relative redirect",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "code injection",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "predictable token",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: random for display",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "weak password hash",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: md5 as a cache key",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "jwt without verification",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "tls and cors",
+      "suite": "security",
+      "expected": 2,
+      "hits": 2,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: cors with a list",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "signature compare",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: enum member named signature",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "raw html",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: constant inline script",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: sanitised html",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "hardcoded credentials",
+      "suite": "security",
+      "expected": 3,
+      "hits": 3,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: placeholders and references",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "dynamic sql from a parameter",
+      "suite": "security",
+      "expected": 1,
+      "hits": 1,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "python injections",
+      "suite": "security",
+      "expected": 4,
+      "hits": 4,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "name": "safe: python equivalents",
+      "suite": "security",
+      "expected": 0,
+      "hits": 0,
+      "missed": [],
+      "extra": []
+    }
+  ]
+}

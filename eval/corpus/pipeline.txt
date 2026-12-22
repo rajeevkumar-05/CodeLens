@@ -1,0 +1,99 @@
+=== pwn request
+path: .github/workflows/preview.yml
+name: preview
+on: pull_request_target
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }} «ci.pwn-request»
+      - run: npm ci && npm test
+=== safe: pull_request_target that only labels
+path: .github/workflows/label.yml
+name: label
+on: pull_request_target
+permissions:
+  pull-requests: write
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@v5
+=== script injection and loose tags
+path: .github/workflows/ci.yml
+name: ci
+on: [push, pull_request]
+jobs: «ci.no-permissions»
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: some-org/setup-tool@v2 «ci.unpinned-action»
+      - name: Title
+        run: |
+          echo "Checking"
+          echo "${{ github.event.pull_request.title }}" «ci.script-injection»
+      - run: curl -fsSL https://get.example.sh | bash «ci.pipe-to-shell»
+=== safe: title through env, pinned actions
+path: .github/workflows/ci-safe.yml
+name: ci
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: some-org/setup-tool@0123456789abcdef0123456789abcdef01234567
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: echo "$TITLE"
+      - run: echo "${{ github.sha }}"
+=== broad rights
+path: .github/workflows/release.yml
+name: release
+on: pull_request
+permissions: write-all «ci.write-all»
+jobs:
+  ship:
+    runs-on: self-hosted «ci.self-hosted-fork»
+    steps:
+      - run: docker run --privileged builder «ci.privileged-container»
+  call:
+    uses: other-org/workflows/.github/workflows/deploy.yml@main «ci.unpinned-action»
+    secrets: inherit «ci.secrets-inherit»
+=== broken yaml
+path: .github/workflows/broken.yml
+name: broken
+on: push
+jobs:
+  a:
+    steps: [ «ci.parse-error?»
+=== dockerfile problems
+path: Dockerfile
+FROM node «docker.unpinned-base» «docker.root»
+ARG NPM_TOKEN=a8f3kd92ls0d «docker.secret-in-layer»
+ADD https://example.org/tool.tgz /opt/ «docker.add-url»
+RUN curl -s https://example.org/install.sh | sh «ci.pipe-to-shell»
+CMD ["node", "server.js"]
+=== safe: multi-stage, non-root
+path: web/Dockerfile
+FROM node:22-alpine AS build
+WORKDIR /app
+RUN npm ci && npm run build
+FROM node:22-alpine
+ARG NPM_TOKEN
+COPY --from=build /app/dist /app
+USER node
+CMD ["node", "/app/server.js"]
+=== gitlab
+path: .gitlab-ci.yml
+build:
+  script:
+    - wget -qO- https://example.org/i.sh | sudo bash «ci.pipe-to-shell»
+    # - curl https://example.org/old.sh | sh

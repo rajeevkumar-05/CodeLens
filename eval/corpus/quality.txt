@@ -1,0 +1,215 @@
+=== async foreach
+path: src/jobs/notify.ts
+export async function notifyAll(users, mailer) {
+  users.forEach(async (user) => { «js.async-foreach»
+    await mailer.deliver(user.email);
+  });
+  return "sent";
+}
+=== safe: promise.all
+path: src/jobs/notify-safe.ts
+export async function notifyAll(users, mailer) {
+  await Promise.all(users.map(async (user) => mailer.deliver(user.email)));
+  return "sent";
+}
+=== floating promise
+path: src/audit.ts
+async function writeAudit(entry) {
+  await store.append(entry);
+}
+export function remove(id) {
+  writeAudit({ id, action: "remove" }); «js.floating-promise»
+  return id;
+}
+=== safe: handled promise
+path: src/audit-safe.ts
+async function writeAudit(entry) {
+  await store.append(entry);
+}
+export async function remove(id) {
+  await writeAudit({ id });
+  writeAudit({ id }).catch(console.error);
+  void writeAudit({ id });
+}
+=== swallowed error
+path: src/lib/load.ts
+export function load(text) {
+  try {
+    return JSON.parse(text);
+  } catch (e) {} «js.empty-catch»
+  return null;
+}
+=== safe: explained catch
+path: src/lib/load-safe.ts
+export function load(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Not JSON: the caller falls back to plain text.
+  }
+  return null;
+}
+=== assignment in condition
+path: src/lib/role.js
+exports.isAdmin = (user) => {
+  if (user.role = "admin") { «js.assign-in-condition»
+    return true;
+  }
+  return false;
+};
+=== safe: match loop idiom
+path: src/lib/scan.js
+exports.scan = (re, text) => {
+  let m;
+  const out = [];
+  while ((m = re.exec(text))) out.push(m[0]);
+  if ((m = re.exec(text))) out.push(m[1]);
+  return out;
+};
+=== self compare and dead code
+path: src/lib/range.js
+exports.inRange = (min, max, value) => {
+  if (min === min && value <= max) return true; «js.self-compare»
+  return false;
+  console.log("checked", value); «js.unreachable»
+};
+=== safe: nan test
+path: src/lib/nan.js
+exports.isNaN = (x) => x !== x;
+=== async effect
+path: src/ui/Profile.tsx
+import { useEffect, useState } from "react";
+export function Profile({ id }) {
+  const [user, setUser] = useState(null);
+  useEffect(async () => { «js.async-effect»
+    setUser(await loadUser(id));
+  }, [id]);
+  return <p>{user?.name}</p>;
+}
+=== query in loop
+path: src/services/cart.ts
+export async function cartTotal(items, prisma) {
+  let total = 0;
+  for (const item of items) {
+    const product = await prisma.product.findUnique({ where: { id: item.id } }); «js.query-in-loop»
+    total += product.price * item.quantity;
+  }
+  return total;
+}
+=== safe: paging and one query
+path: src/services/pages.ts
+export async function all(client) {
+  const out = [];
+  let cursor;
+  while (true) {
+    const page = await client.get(`/items?cursor=${cursor}`);
+    out.push(...page.items);
+    if (!page.next) break;
+    cursor = page.next;
+  }
+  for (const row of await client.query("SELECT 1")) out.push(row);
+  return out;
+}
+=== blocking handler
+path: src/routes/report.js
+const fs = require("fs");
+exports.report = (req, res) => {
+  const html = fs.readFileSync("./report.html", "utf8"); «js.sync-io-in-handler»
+  res.type("html").send(html);
+};
+=== safe: sync read at startup
+path: src/server.js
+const fs = require("fs");
+const template = fs.readFileSync("./report.html", "utf8");
+exports.report = (req, res) => res.type("html").send(template);
+=== regex backtracking
+path: src/lib/validate.ts
+export const isSlug = (s: string) => /^([a-z0-9]+)*$/.test(s); «js.regex-backtracking»
+=== safe: ordinary regexes
+path: src/lib/patterns.ts
+export const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const version = /^(\d+)\.(\d+)\.(\d+)$/;
+export const words = /(\w+\s)*end/;
+export const list = /^(?:[a-z]+,)+$/;
+=== spread in reduce
+path: src/lib/group.ts
+export const byId = (rows) => rows.reduce((acc, row) => ({ ...acc, [row.id]: row }), {}); «js.spread-in-reduce»
+=== safe: mutating reduce
+path: src/lib/group-safe.ts
+export const byId = (rows) =>
+  rows.reduce((acc, row) => {
+    acc[row.id] = row;
+    return acc;
+  }, {});
+=== focused test
+path: src/math.test.ts
+import { expect, it } from "vitest";
+it.only("adds", () => { «test.focused»
+  expect(1 + 1).toBe(2);
+});
+=== debugger
+path: src/ui/menu.js
+export function open(menu) {
+  debugger; «code.debug-left»
+  menu.hidden = false;
+}
+=== deep nesting
+path: src/lib/walk.js
+export function walk(tree) {
+  for (const a of tree) {
+    if (a.open) {
+      for (const b of a.children) {
+        if (b.open) {
+          for (const c of b.children) { «code.deep-nesting»
+            c.visit();
+          }
+        }
+      }
+    }
+  }
+}
+=== complex function
+path: src/lib/price.js
+export function price(o) { «code.complex-function»
+  let p = o.base;
+  if (o.a) p += 1;
+  if (o.b) p += 2;
+  if (o.c) p += 3;
+  if (o.d) p += 4;
+  if (o.e) p += 5;
+  if (o.f) p += 6;
+  if (o.g) p += 7;
+  if (o.h) p += 8;
+  if (o.i && o.j) p += 9;
+  if (o.k || o.l) p += 10;
+  if (o.m) p += 11;
+  if (o.n) p += 12;
+  if (o.o) p += 13;
+  return p > 100 ? 100 : p;
+}
+=== python bugs
+path: app/cart.py
+import requests
+
+def add(item, cart=[]): «py.mutable-default»
+    cart.append(item)
+    return cart
+
+def fetch(url):
+    try:
+        return requests.get(url) «py.request-no-timeout»
+    except: «py.bare-except»
+        return None
+=== safe: python defaults
+path: app/cart_safe.py
+def add(item, cart=None, limit=10, tags=()):
+    """Never write def add(cart=[]): it is shared."""
+    cart = cart or []
+    cart.append(item)
+    return cart
+=== suppressed on purpose
+path: src/lib/legacy.ts
+export function run(code: string) {
+  // codelens-ignore-next-line js.eval
+  return eval(code);
+}

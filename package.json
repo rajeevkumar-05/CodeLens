@@ -1,0 +1,52 @@
+{
+  "name": "codelens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Evidence-checked AI code review and repository intelligence for GitHub.",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "eval": "tsx scripts/eval.ts",
+    "review": "tsx cli/codelens.ts",
+    "build:cli": "esbuild cli/codelens.ts --bundle --platform=node --target=node20 --format=esm --minify-syntax --legal-comments=inline --outfile=dist/codelens.mjs --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
+    "@babel/parser": "^8.1.9",
+    "@babel/types": "^8.1.8",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.95.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tar-stream": "^3.3.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/tar-stream": "^3.1.5",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rajeevkumar-05/CodeLens.git"
+  },
+  "bin": {
+    "codelens": "dist/codelens.mjs"
+  }
+}

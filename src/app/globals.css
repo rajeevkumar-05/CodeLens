@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/*
+ * CodeLens looks at a change the way a lens does: the changed files sit in
+ * focus at the centre, and everything that depends on them lies on rings
+ * further out. The rings are the one decorative idea; the rest stays quiet.
+ *
+ * Teal is for interaction and focus only. Severity has its own scale.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --canvas: #f4f6f6;
+  --surface: #ffffff;
+  --raised: #eef1f1;
+  --line: #dbe1e1;
+  --line-strong: #bcc7c7;
+  --hi: #13201f;
+  --mid: #485856;
+  --low: #64736f;
+  --accent: #0b6e72;
+  --accent-hi: #095a5e;
+  --accent-soft: #dcefee;
+  --on-accent: #ffffff;
+  --critical: #b3184a;
+  --high: #a8480c;
+  --medium: #7d5f00;
+  --lowsev: #42609c;
+  --info: #5d6b69;
+  --pass: #17734a;
+  --add: #e2f4ea;
+  --chart: #0f8a8f;
+  --shadow: 0 1px 2px rgb(19 32 31 / 0.06), 0 8px 24px -12px rgb(19 32 31 / 0.18);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0c1112;
+  --surface: #12191a;
+  --raised: #192223;
+  --line: #233031;
+  --line-strong: #37484a;
+  --hi: #e8efee;
+  --mid: #a5b4b2;
+  --low: #7f908e;
+  --accent: #4fc4c4;
+  --accent-hi: #7ad8d7;
+  --accent-soft: #14312f;
+  --on-accent: #06201f;
+  --critical: #ff7a9f;
+  --high: #f5985c;
+  --medium: #ddb948;
+  --lowsev: #93abe0;
+  --info: #93a3a1;
+  --pass: #58cf95;
+  --add: #12291f;
+  --chart: #35a9aa;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-hi: var(--hi);
+  --color-mid: var(--mid);
+  --color-low: var(--low);
+  --color-accent: var(--accent);
+  --color-accent-hi: var(--accent-hi);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-critical: var(--critical);
+  --color-high: var(--high);
+  --color-medium: var(--medium);
+  --color-lowsev: var(--lowsev);
+  --color-info: var(--info);
+  --color-pass: var(--pass);
+  --color-add: var(--add);
+  --color-chart: var(--chart);
+  --shadow-pop: var(--shadow);
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--mid);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    color: var(--hi);
+    text-wrap: balance;
+    line-height: 1.2;
+  }
+  p { text-wrap: pretty; }
+  button, summary, [role="tab"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection { background: var(--accent-soft); color: var(--hi); }
+}
+
+@layer components {
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .field {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--hi);
+    padding: 8px 12px;
+  }
+  .field::placeholder { color: var(--low); }
+  .prose-doc h2 { font-size: 1.5rem; font-weight: 650; margin: 3rem 0 0.75rem; letter-spacing: -0.015em; }
+  .prose-doc h3 { font-size: 1.0625rem; font-weight: 650; margin: 1.75rem 0 0.4rem; }
+  .prose-doc p, .prose-doc li { max-width: 68ch; }
+  .prose-doc p + p { margin-top: 0.75rem; }
+  .prose-doc ul { list-style: disc; padding-left: 1.2rem; margin: 0.6rem 0; }
+  .prose-doc li { margin: 0.25rem 0; }
+  .prose-doc :not(pre) > code { font-family: var(--font-mono); font-size: 0.875em; color: var(--hi); background: var(--raised); padding: 0.1em 0.35em; border-radius: 4px; }
+}
+
+@keyframes focus-in {
+  from { opacity: 0; transform: scale(0.94); }
+}
+@keyframes sweep {
+  to { transform: rotate(360deg); }
+}
+.ring-in { animation: focus-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: center; transform-box: fill-box; }
+.spin { animation: sweep 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ring-in { animation: none; }
+  .spin { animation-duration: 3s; }
+  * { scroll-behavior: auto !important; }
+}

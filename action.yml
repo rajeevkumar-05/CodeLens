@@ -1,0 +1,24 @@
+name: CodeLens review
+description: Review a pull request with evidence-checked rules, and write SARIF for code scanning.
+branding:
+  icon: search
+  color: green
+inputs:
+  base:
+    description: Commit or branch to compare with. Defaults to the pull request's base.
+    default: ${{ github.event.pull_request.base.sha }}
+  fail-on:
+    description: "Fail the job at this level: block, critical, high, medium or never."
+    default: block
+  sarif:
+    description: Where to write the SARIF file.
+    default: codelens.sarif
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        BASE: ${{ inputs.base }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SARIF: ${{ inputs.sarif }}
+      run: node "$GITHUB_ACTION_PATH/dist/codelens.mjs" ${BASE:+--base "$BASE"} --fail-on "$FAIL_ON" --sarif "$SARIF"

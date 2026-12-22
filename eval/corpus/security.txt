@@ -1,0 +1,256 @@
+=== sql via template
+path: src/routes/users.ts
+import { pool } from "../db";
+export async function getUser(req, res) {
+  const { id } = req.params;
+  const sql = `SELECT * FROM users WHERE id = ${id}`;
+  const { rows } = await pool.query(sql); «js.sql-injection»
+  res.json(rows[0]);
+}
+=== sql through a helper
+path: src/routes/orders.ts
+import { db } from "../db";
+async function findOrders(status) {
+  return db.query("SELECT * FROM orders WHERE status = '" + status + "'"); «js.sql-injection»
+}
+export async function list(req, res) {
+  const status = req.query.status;
+  res.json(await findOrders(status));
+}
+=== safe: parameterised sql
+path: src/routes/safe-users.ts
+import { pool } from "../db";
+export async function getUser(req, res) {
+  const { rows } = await pool.query("SELECT * FROM users WHERE id = $1", [req.params.id]);
+  res.json(rows[0]);
+}
+=== safe: tagged template sql
+path: src/routes/tagged.ts
+import { sql } from "../db";
+export async function getUser(req, res) {
+  const rows = await sql`SELECT * FROM users WHERE id = ${req.params.id}`;
+  res.json(rows[0]);
+}
+=== safe: numeric cast before sql
+path: src/routes/page.ts
+import { db } from "../db";
+const TABLE = "events";
+export async function page(req, res) {
+  const offset = Number(req.query.offset);
+  if (Number.isNaN(offset)) return res.sendStatus(400);
+  res.json(await db.query("SELECT * FROM events OFFSET $1", [offset]));
+}
+=== command injection
+path: src/jobs/convert.js
+const { exec } = require("child_process");
+exports.convert = (req, res) => {
+  const file = req.body.file;
+  exec("convert " + file + " out.png", (err) => { «js.command-injection»
+    if (err) return res.status(500).end();
+    res.sendStatus(204);
+  });
+};
+=== safe: execFile with arguments
+path: src/jobs/convert-safe.js
+const { execFile } = require("child_process");
+exports.convert = (req, res) => {
+  execFile("convert", [req.body.file, "out.png"], (err) => {
+    if (err) return res.status(500).end();
+    res.sendStatus(204);
+  });
+};
+=== safe: regexp exec is not a shell
+path: src/lib/parse.js
+const RE = /^(\w+)=(.*)$/;
+exports.parse = (req, res) => {
+  const m = RE.exec(req.query.pair);
+  res.json({ key: m && m[1] });
+};
+=== path traversal
+path: src/routes/files.ts
+import fs from "node:fs";
+import path from "node:path";
+export function download(req, res) {
+  const target = path.join("/srv/files", req.query.name);
+  fs.createReadStream(target).pipe(res); «js.path-traversal»
+}
+=== safe: path confined to a folder
+path: src/routes/files-safe.ts
+import fs from "node:fs";
+import path from "node:path";
+const ROOT = "/srv/files/";
+export function download(req, res) {
+  const target = path.resolve(ROOT, req.query.name);
+  if (!target.startsWith(ROOT)) return res.sendStatus(403);
+  fs.createReadStream(target).pipe(res);
+}
+export function avatar(req, res) {
+  res.sendFile(req.params.name, { root: "/srv/avatars" });
+}
+=== ssrf in a next route
+path: src/app/api/preview/route.ts
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const url = searchParams.get("url");
+  const page = await fetch(url!); «js.ssrf»
+  return new Response(await page.text());
+}
+=== safe: fixed origin and allowlist
+path: src/app/api/repo/route.ts
+const HOSTS = new Set(["images.example.org"]);
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const name = searchParams.get("name");
+  const repo = await fetch(`https://api.github.com/repos/${name}`);
+  const host = searchParams.get("host");
+  if (!HOSTS.has(host)) return new Response("no", { status: 400 });
+  await fetch(host);
+  return Response.json(await repo.json());
+}
+=== reflected xss
+path: src/routes/search.js
+exports.search = (req, res) => {
+  const q = req.query.q;
+  res.send(`<h1>Results for ${q}</h1>`); «js.reflected-xss»
+};
+=== safe: escaped html
+path: src/routes/search-safe.js
+const escapeHtml = require("escape-html");
+exports.search = (req, res) => {
+  res.send(`<h1>Results for ${escapeHtml(req.query.q)}</h1>`);
+};
+=== open redirect
+path: src/routes/login.ts
+export function afterLogin(req, res) {
+  const next = req.query.next || "/";
+  res.redirect(next); «js.open-redirect»
+}
+=== safe: relative redirect
+path: src/routes/login-safe.ts
+export function toProfile(req, res) {
+  res.redirect(`/users/${req.params.id}`);
+}
+=== code injection
+path: src/routes/calc.js
+exports.calc = (req, res) => {
+  res.json({ value: eval(req.body.expression) }); «js.code-injection»
+};
+=== predictable token
+path: src/auth/reset.ts
+export function createResetToken() {
+  const token = Math.random().toString(36).slice(2); «js.insecure-random»
+  return token;
+}
+=== safe: random for display
+path: src/ui/confetti.ts
+export const jitter = () => Math.random() * 10 - 5;
+export const pick = (items: string[]) => items[Math.floor(Math.random() * items.length)];
+=== weak password hash
+path: src/auth/hash.ts
+import crypto from "node:crypto";
+export const hashPassword = (password: string) =>
+  crypto.createHash("md5").update(password).digest("hex"); «js.weak-hash»
+=== safe: md5 as a cache key
+path: src/lib/etag.ts
+import crypto from "node:crypto";
+export const etag = (body: string) => crypto.createHash("md5").update(body).digest("hex");
+=== jwt without verification
+path: src/auth/session.ts
+import jwt from "jsonwebtoken";
+export function currentUser(req) {
+  const claims = jwt.decode(req.headers.authorization); «js.jwt-unverified»
+  return claims.sub;
+}
+=== tls and cors
+path: src/lib/http.ts
+import https from "node:https";
+import cors from "cors";
+export const agent = new https.Agent({ rejectUnauthorized: false }); «js.tls-disabled»
+export const allow = cors({ origin: true, credentials: true }); «js.cors-any-origin»
+=== safe: cors with a list
+path: src/lib/cors.ts
+import cors from "cors";
+export const allow = cors({ origin: ["https://app.acme.dev"], credentials: true });
+=== signature compare
+path: src/webhooks/verify.ts
+import { createHmac } from "node:crypto";
+export function verify(body, header, secret) {
+  const signature = createHmac("sha256", secret).update(body).digest("hex");
+  return header === signature; «js.timing-compare»
+}
+=== safe: enum member named signature
+path: src/fields/render.ts
+export function isSigned(field: { type: string }) {
+  return field.type === FieldType.SIGNATURE;
+}
+=== raw html
+path: src/ui/Comment.tsx
+export function Comment({ html }: { html: string }) {
+  return <div dangerouslySetInnerHTML={{ __html: html }} />; «js.unsafe-html»
+}
+=== safe: constant inline script
+path: src/app/layout.tsx
+const theme = `document.documentElement.dataset.theme = "dark"`;
+export function Head() {
+  return <script dangerouslySetInnerHTML={{ __html: theme }} />;
+}
+=== safe: sanitised html
+path: src/ui/SafeComment.tsx
+import DOMPurify from "dompurify";
+export function Comment({ html }: { html: string }) {
+  return <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />;
+}
+=== hardcoded credentials
+path: src/config.ts
+export const awsKey = "{{AWS}}"; «secrets.hardcoded»
+export const github = { token: "{{GITHUB}}" }; «secrets.hardcoded»
+const dbPassword = "{{PASSWORD}}"; «secrets.hardcoded»
+=== safe: placeholders and references
+path: src/config-safe.ts
+export const awsKey = process.env.AWS_ACCESS_KEY_ID;
+export const apiKey = "your-api-key-goes-here";
+export const passwordField = "current-password-input";
+export const url = "postgres://user:password@localhost:5432/app";
+=== dynamic sql from a parameter
+path: src/reports/run.ts
+import { db } from "../db";
+export async function report(column: string) {
+  return db.query(`SELECT ${column} FROM reports`); «js.dynamic-sql»
+}
+=== python injections
+path: app/users.py
+import subprocess
+import yaml
+import requests
+
+def find(cursor, name):
+    cursor.execute(f"SELECT * FROM users WHERE name = '{name}'") «py.sql-injection»
+
+def archive(path):
+    subprocess.run(f"tar czf out.tgz {path}", shell=True) «py.shell-true»
+
+def load(text):
+    return yaml.load(text) «py.unsafe-deserialize»
+
+def ping(url):
+    return requests.get(url, verify=False, timeout=5) «py.tls-disabled»
+=== safe: python equivalents
+path: app/safe.py
+import subprocess
+import yaml
+import requests
+
+def find(cursor, name):
+    cursor.execute("SELECT * FROM users WHERE name = %s", (name,))
+
+def archive(path):
+    subprocess.run(["tar", "czf", "out.tgz", path], check=True)
+
+def load(text):
+    return yaml.load(text, Loader=yaml.SafeLoader)
+
+def ping(url):
+    return requests.get(url, timeout=5)
+
+def model_eval(model):
+    model.eval()
