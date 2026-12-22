@@ -6,7 +6,7 @@ import "./globals.css";
 const ui = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-ui", display: "swap" });
 const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+const site = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 const description = "Paste a pull request link. CodeLens traces untrusted data through the change, maps every file that depends on it, and checks each finding before showing it to you.";
 
 export const metadata: Metadata = {
